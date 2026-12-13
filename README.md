@@ -71,7 +71,8 @@ Three linear regression models predict GSAx:
 │   ├── 02_eda.R          # summary statistics, distributions, group comparisons, correlations
 │   └── 03_modeling.R     # linear models, RMSE / adjusted R², 5-fold cross-validation
 └── slides/
-    └── EDA_Slides.pdf    # exploratory analysis presentation
+    ├── EDA_Slides.pdf        # exploratory analysis presentation
+    └── Prediction_Slide.jpg  # modeling results slide
 ```
 
 ## Reproducing the analysis
