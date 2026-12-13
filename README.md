@@ -1,6 +1,6 @@
 # Does Height Matter for NHL Goalies?
 
-Scouts and coaches have long favored tall goaltenders. This project tests whether that preference shows up in performance: **is there a meaningful difference in Goals Saved Above Expected (GSAx) between short, average-height, and tall NHL goalies from the 2008–2024 regular seasons?**
+It's no secret that scouts and coaches have long favored tall goaltenders. This project tests whether that preference shows up in performance: **is there a meaningful difference in Goals Saved Above Expected (GSAx) between short, average-height, and tall NHL goalies from the 2008–2024 regular seasons?**
 
 **Short answer: no.** Tall goalies post a slightly higher average GSAx, but the gap is small, isn't statistically significant, and knowing a goalie's height barely improves predictions of his performance.
 
