@@ -1,0 +1,12 @@
+# Data (MoneyPuck files and derived datasets are not redistributed; see data/README.md)
+data/*.csv
+
+# R session files
+.RData
+.Rhistory
+.Rproj.user/
+*.Rproj
+
+# Video and OS files
+*.mp4
+.DS_Store
