@@ -4,7 +4,9 @@
 # Author: Ian Denning
 #
 # Linear regression models predicting GSAx, compared with adjusted R-squared,
-# RMSE, and 5-fold cross-validation. Saves the predicted vs. observed plot.
+# RMSE, and 5-fold cross-validation, plus two robustness checks: a mixed model
+# for repeated goalies and a model for actual goals allowed per 60.
+# Requires the tidyverse and lme4 packages.
 # Requires data/goalies_final.csv (created by scripts/01_wrangling.R).
 #
 # Run from the repository root:  Rscript scripts/03_modeling.R
@@ -91,3 +93,57 @@ for(i in 1:k){
 perf_k
 mean(perf_k)
 sd(perf_k)
+
+# -----------------------------------------------------------------------------
+# Does height add anything once the controls are in? (nested F-test)
+# -----------------------------------------------------------------------------
+reduced_model <- lm(GSAx ~ games_played + ongoal_per60, data = goalies_final)
+anova(reduced_model, full_model)
+
+# -----------------------------------------------------------------------------
+# Model 4: mixed model with a random intercept for each goalie
+# 675 goalie-seasons come from only 148 goalies, so seasons are not independent.
+# -----------------------------------------------------------------------------
+library(lme4)
+
+mixed_model <- lmer(GSAx ~ height_cat + games_played + ongoal_per60 + (1 | playerId),
+                    data = goalies_final)
+summary(mixed_model)
+
+# p-values (normal approximation, since lmer does not print them)
+t_values <- summary(mixed_model)$coefficients[, "t value"]
+round(2 * pnorm(-abs(t_values)), 4)
+
+# ICC: share of GSAx variation that comes from the goalie himself
+var_comp <- as.data.frame(VarCorr(mixed_model))
+var_comp$vcov[1] / sum(var_comp$vcov)
+
+# likelihood-ratio test for height group in the mixed model
+mixed_reduced <- lmer(GSAx ~ games_played + ongoal_per60 + (1 | playerId),
+                      data = goalies_final, REML = FALSE)
+anova(mixed_reduced, update(mixed_model, REML = FALSE))
+
+# -----------------------------------------------------------------------------
+# Extra: actual goals allowed per 60 as the outcome
+# -----------------------------------------------------------------------------
+ga60_model <- lm(goals_allowed_per60 ~ height_cat, data = goalies_final)
+summary(ga60_model)
+
+ga60_full_model <- lm(goals_allowed_per60 ~ height_cat + games_played + ongoal_per60,
+                      data = goalies_final)
+summary(ga60_full_model)
+
+p_ga60_pred <- goalies_final |>
+  mutate(predicted = predict(ga60_full_model)) |>
+  ggplot(aes(x = predicted, y = goals_allowed_per60)) +
+  geom_point(aes(color = height_cat), alpha = 0.6) +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  scale_color_manual(values = c("Short" = "dodgerblue",
+                                "Average" = "lightgreen",
+                                "Tall" = "pink")) +
+  labs(title = "Predicted vs. Observed Goals Allowed Per 60 (Full Model)",
+       subtitle = "NHL Goalies with at least 30 Games Played (2008-2024)",
+       x = "Predicted Goals Allowed Per 60", y = "Observed Goals Allowed Per 60",
+       color = "Height Category") +
+  theme_minimal()
+ggsave("figures/ga60_predicted_vs_observed.png", p_ga60_pred, width = 8, height = 5, dpi = 150)

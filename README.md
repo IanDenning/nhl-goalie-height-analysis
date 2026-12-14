@@ -54,11 +54,29 @@ Three linear regression models predict GSAx:
 - **Height barely improves prediction.** A height-only model reduces the typical error by about 0.05 goals compared with guessing the league average.
 - **Games played is the only significant predictor** (+0.31 GSAx per game, p < 0.001), most likely because better goalies earn more starts, not because workload makes goalies better.
 - **The model isn't overfitting; it's underfitting.** Cross-validated RMSE (12.36) ≈ training RMSE (12.29). The predictors simply don't carry much information about GSAx.
+- **Height adds nothing beyond the controls.** A nested F-test comparing the full model with and without height group gives p = 0.25.
+
+## Robustness checks
+
+Two follow-up questions, two more models. Neither changes the answer.
+
+| Predictor | Full model (GSAx) | Mixed model (GSAx) | Goals allowed / 60 |
+|---|---|---|---|
+| Short (vs. Average) | 1.16 (p = 0.45) | 0.88 (p = 0.60) | −0.06 (p = 0.12) |
+| Tall (vs. Average) | 1.82 (p = 0.11) | 2.05 (p = 0.11) | −0.02 (p = 0.42) |
+| Games played | **0.31 (p < 0.001)** | **0.30 (p < 0.001)** | **−0.008 (p < 0.001)** |
+| Shots on goal / 60 | 0.10 (p = 0.63) | 0.07 (p = 0.73) | **0.08 (p < 0.001)** |
+| Fit | Adj. R² = 0.079 | ICC = 0.04 | Adj. R² = 0.31 |
+
+*For goals allowed per 60, lower is better.*
+
+- **Repeated goalies.** The 675 seasons come from only 148 goalies, so a mixed model (`lme4`) gives each goalie his own random intercept. Height group is still not significant (likelihood-ratio test, p = 0.26). Only about 4% of the variation in GSAx comes from who the goalie is (ICC = 0.04): the rest is season-to-season noise. Mixed-model p-values use a normal approximation.
+- **Actual goals allowed.** Swapping GSAx for goals allowed per 60, height group still isn't significant (F-test p = 0.69 on its own). Adding controls raises R² to 0.31, but that comes from shots faced (more shots, more goals) and games played, not height.
 
 ## Limitations
 
 - **Survivorship and selection bias.** Only goalies good enough to play 30+ games are included. If scouts prefer tall goalies, the short goalies who reach the NHL may be unusually talented, and tall goalies may get more chances to stick after rough seasons.
-- **Repeated goalies.** The 675 seasons come from 148 goalies, and a plain linear model treats them as independent, so its p-values are likely somewhat optimistic. A mixed model with a random intercept for each goalie is the natural next step.
+- **Team defense and system effects** beyond shot quality aren't accounted for.
 - **Unequal group sizes**, especially the small Short group (n = 75).
 
 ## Repository structure
@@ -69,10 +87,9 @@ Three linear regression models predict GSAx:
 ├── scripts/
 │   ├── 01_wrangling.R    # builds data/goalies_final.csv from the raw MoneyPuck files
 │   ├── 02_eda.R          # summary statistics, distributions, group comparisons, correlations
-│   └── 03_modeling.R     # linear models, RMSE / adjusted R², 5-fold cross-validation
+│   └── 03_modeling.R     # linear and mixed models, RMSE / adjusted R², cross-validation, robustness checks
 └── slides/
-    ├── EDA_Slides.pdf        # exploratory analysis presentation
-    └── Prediction_Slide.jpg  # modeling results slide
+    └── Poster_Slides.pdf # full poster: intro, wrangling, EDA, modeling, robustness, discussion
 ```
 
 ## Reproducing the analysis
@@ -86,12 +103,12 @@ Rscript scripts/02_eda.R
 Rscript scripts/03_modeling.R
 ```
 
-Requires R with the `tidyverse` package.
+Requires R with the `tidyverse` and `lme4` packages.
 
 ## Credits
 
 - **Data:** all data comes from [MoneyPuck.com](https://moneypuck.com), created by Peter Tanner, which makes its NHL data free for non-commercial use. Thank you to MoneyPuck for making this kind of analysis possible.
-- **Photo:** the title-slide photo in `slides/EDA_Slides.pdf` is by Scott Audette.
+- **Photos:** the title-slide photo in `slides/Poster_Slides.pdf` is by Scott Audette.
 - This project started as a semester project for SDS 322E: Elements of Data Science at the University of Texas at Austin (Fall 2026).
 
 ## Author
