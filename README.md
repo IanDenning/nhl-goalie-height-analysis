@@ -89,6 +89,10 @@ Neither height effect is significant. At the same workload (the median season: 4
 
 The best season in the data, Juuse Saros (5'11", Short) in 2022-23 at +46.7 GSAx, was predicted by the full model at +7.6. The worst, Philipp Grubauer (6'1", Average) in 2021-22 at −33.7, was predicted at +3.2. The model puts the two seasons about 4 goals apart; they were 80 apart. Both of these, and the height comparison above, are in `scripts/04_video_examples.R`.
 
+### Shuffle test
+
+Shuffling the height labels 10,000 times and refitting the full model gives a Tall coefficient at least as large as the observed +1.8 (in either direction) in about 11% of shuffles, matching the regression p-value of 0.11. Also in `scripts/04_video_examples.R`.
+
 ## Limitations
 
 - **Survivorship and selection bias.** Only goalies good enough to play 30+ games are included. If scouts prefer tall goalies, the short goalies who reach the NHL may be unusually talented, and tall goalies may get more chances to stick after rough seasons.
@@ -104,7 +108,7 @@ The best season in the data, Juuse Saros (5'11", Short) in 2022-23 at +46.7 GSAx
 │   ├── 01_wrangling.R    # builds data/goalies_final.csv from the raw MoneyPuck files
 │   ├── 02_eda.R          # summary statistics, distributions, group comparisons, correlations
 │   ├── 03_modeling.R     # linear and mixed models, RMSE / adjusted R², cross-validation, robustness checks
-│   └── 04_video_examples.R  # best/worst seasons through the model; mixed models with height in cm
+│   └── 04_video_examples.R  # best/worst seasons through the model; mixed models with height in cm; shuffle test
 └── slides/
     └── Poster_Slides.pdf # full poster: intro, wrangling, EDA, modeling, robustness, discussion
 ```

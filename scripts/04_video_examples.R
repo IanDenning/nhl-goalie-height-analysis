@@ -76,3 +76,29 @@ height_compare <- height_extremes |>
     pred_ga60 = predict(mixed_cm_ga60, newdata = pick(everything()), re.form = NA))
 
 height_compare |> mutate(across(where(is.numeric), \(x) round(x, 2)))
+
+# -----------------------------------------------------------------------------
+# 3. Shuffle (permutation) test for the Tall coefficient
+# Shuffle the height labels so height has nothing to do with GSAx, refit the
+# full model, and record the Tall coefficient. The share of shuffles at least
+# as extreme as the real one (either direction) is the permutation p-value.
+# -----------------------------------------------------------------------------
+set.seed(2026)
+observed_tall <- coef(full_model)[["height_catTall"]]
+
+shuffled_tall <- map_dbl(1:10000, \(i) {
+  goalies_final |>
+    mutate(height_cat = sample(height_cat)) |>
+    lm(GSAx ~ height_cat + games_played + ongoal_per60, data = _) |>
+    coef() |>
+    pluck("height_catTall")
+})
+
+mean(abs(shuffled_tall) >= abs(observed_tall))   # about 0.11, matching the regression p-value
+
+tibble(tall_coef = shuffled_tall) |>
+  ggplot(aes(tall_coef)) +
+  geom_histogram(bins = 60) +
+  geom_vline(xintercept = c(-observed_tall, observed_tall), linetype = "dashed") +
+  labs(x = "Tall coefficient after shuffling height labels", y = "Shuffles",
+       title = "10,000 shuffles: how often does luck alone produce a 1.8-goal tall effect?")
