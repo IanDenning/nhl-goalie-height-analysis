@@ -73,6 +73,26 @@ Two follow-up questions, two more models. Neither changes the answer.
 - **Repeated goalies.** The 675 seasons come from only 148 goalies, so a mixed model (`lme4`) gives each goalie his own random intercept. Height group is still not significant (likelihood-ratio test, p = 0.26). Only about 4% of the variation in GSAx comes from who the goalie is (ICC = 0.04): the rest is season-to-season noise. Mixed-model p-values use a normal approximation.
 - **Actual goals allowed.** Swapping GSAx for goals allowed per 60, height group still isn't significant (F-test p = 0.69 on its own). Adding controls raises R² to 0.31, but that comes from shots faced (more shots, more goals) and games played, not height.
 
+### Height as a number, not a group
+
+The same mixed model with height in centimeters instead of three groups (fixed effects; each goalie has a random intercept):
+
+| Predictor | GSAx | Goals allowed / 60 |
+|---|---|---|
+| Height (per cm) | 0.19 (p = 0.11) | −0.0025 (p = 0.48) |
+| Games played | **0.30 (p < 0.001)** | **−0.007 (p < 0.001)** |
+| Shots on goal / 60 | 0.08 (p = 0.73) | **0.08 (p < 0.001)** |
+
+Neither height effect is significant. At the same workload (the median season: 46 games, 30.1 shots on goal per 60), the tallest goalies in the data (Ben Bishop, Mikko Koskinen, 6'7") are predicted at +3.4 GSAx and 2.69 goals allowed per 60, and the shortest (Chris Osgood, Vesa Toskala, Jhonas Enroth, 5'10") at −1.1 and 2.74. That's about 4.5 goals a season across the biggest height gap in the league, next to a typical season-to-season spread of about 13.
+
+### The model on real seasons
+
+The best season in the data, Juuse Saros (5'11", Short) in 2022-23 at +46.7 GSAx, was predicted by the full model at +7.6. The worst, Philipp Grubauer (6'1", Average) in 2021-22 at −33.7, was predicted at +3.2. The model puts the two seasons about 4 goals apart; they were 80 apart. Both of these, and the height comparison above, are in `scripts/04_video_examples.R`.
+
+### Shuffle test
+
+Shuffling the height labels 10,000 times and refitting the full model gives a Tall coefficient at least as large as the observed +1.8 (in either direction) in about 11% of shuffles, matching the regression p-value of 0.11. Also in `scripts/04_video_examples.R`.
+
 ## Limitations
 
 - **Survivorship and selection bias.** Only goalies good enough to play 30+ games are included. If scouts prefer tall goalies, the short goalies who reach the NHL may be unusually talented, and tall goalies may get more chances to stick after rough seasons.
@@ -87,7 +107,8 @@ Two follow-up questions, two more models. Neither changes the answer.
 ├── scripts/
 │   ├── 01_wrangling.R    # builds data/goalies_final.csv from the raw MoneyPuck files
 │   ├── 02_eda.R          # summary statistics, distributions, group comparisons, correlations
-│   └── 03_modeling.R     # linear and mixed models, RMSE / adjusted R², cross-validation, robustness checks
+│   ├── 03_modeling.R     # linear and mixed models, RMSE / adjusted R², cross-validation, robustness checks
+│   └── 04_video_examples.R  # best/worst seasons through the model; mixed models with height in cm; shuffle test
 └── slides/
     └── Poster_Slides.pdf # full poster: intro, wrangling, EDA, modeling, robustness, discussion
 ```
@@ -101,6 +122,7 @@ Two follow-up questions, two more models. Neither changes the answer.
 Rscript scripts/01_wrangling.R
 Rscript scripts/02_eda.R
 Rscript scripts/03_modeling.R
+Rscript scripts/04_video_examples.R
 ```
 
 Requires R with the `tidyverse` and `lme4` packages.
