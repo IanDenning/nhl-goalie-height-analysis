@@ -4,6 +4,8 @@ It's no secret that scouts and coaches have long favored tall goaltenders. This 
 
 **Short answer: no.** Tall goalies post a slightly higher average GSAx, but the gap is small, isn't statistically significant, and knowing a goalie's height barely improves predictions of his performance.
 
+**Watch the video:** [Does Height Matter for NHL Goalies?](https://www.youtube.com/watch?v=FNtLScCLzKY) (YouTube, 9 min) walks through the full analysis, including how the models work.
+
 *Data: [MoneyPuck.com](https://moneypuck.com). Built in R (tidyverse).*
 
 ---
